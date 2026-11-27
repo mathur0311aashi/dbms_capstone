@@ -1,0 +1,3 @@
+USE cafeteria_waste_management;
+
+DESCRIBE meal_participation;

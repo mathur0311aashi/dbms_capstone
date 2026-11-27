@@ -1,0 +1,15 @@
+{
+  "session_date": "2026-11-20",
+  "meal_type": "Dinner",
+  "food_name": "Paneer Curry",
+  "category": "Main Course",
+  "prepared_quantity": 80,
+  "consumed_quantity": 68,
+  "waste_quantity": 12,
+  "waste_stage": "Serving",
+  "waste_reason": "Lower student attendance",
+  "analytics": {
+    "waste_percentage": 15,
+    "recommendation": "Adjust preparation according to attendance"
+  }
+}

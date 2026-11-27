@@ -1,0 +1,14 @@
+[{
+  "total_prepared": 100,
+  "total_consumed": 85,
+  "total_waste": 15,
+  "meal_type": "Lunch",
+  "waste_percentage": 15
+},
+{
+  "total_prepared": 80,
+  "total_consumed": 68,
+  "total_waste": 12,
+  "meal_type": "Dinner",
+  "waste_percentage": 15
+}]

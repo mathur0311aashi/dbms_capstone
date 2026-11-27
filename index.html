@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cafeteria Food Demand & Waste Management System | DBMS Capstone</title>
+<style>
+:root{--bg:#070a1c;--bg2:#12173a;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.11);--tx:#f1f3ff;--mu:#a3add0;--pu:#a855f7;--lav:#d8b4fe;--cy:#22e5ff;--li:#b6ff3b;--rd:#ff5c7a;--am:#ffc933;--pk:#ff4fa3;--or:#ff9d2e;--r:18px}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:radial-gradient(900px 520px at 90% -5%,rgba(168,85,247,.38),transparent),radial-gradient(700px 440px at 5% 25%,rgba(34,229,255,.16),transparent),radial-gradient(600px 400px at 60% 105%,rgba(255,79,163,.2),transparent),var(--bg);background-attachment:fixed;color:var(--tx);line-height:1.55}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}
+#side{position:fixed;inset:0 auto 0 0;width:248px;background:rgba(10,15,30,.92);backdrop-filter:blur(14px);border-right:1px solid var(--line);padding:20px 14px;overflow-y:auto;z-index:30;transition:transform .25s}
+.logo{display:flex;gap:10px;align-items:center;font-weight:700;padding:4px 8px 18px}.logo i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--pu),var(--cy));font-style:normal}
+.logo small{display:block;color:var(--mu);font-weight:400;font-size:11px}
+#side a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:11px;color:var(--mu);font-size:14px;margin:2px 0}
+#side a:hover{background:var(--card);color:var(--tx)}#side a.on{background:linear-gradient(90deg,rgba(255,79,163,.35),rgba(168,85,247,.18));color:#fff;box-shadow:inset 3px 0 var(--pk)}
+.grp{font-size:11px;color:#6b7699;margin:16px 12px 4px}
+#top{position:fixed;left:248px;right:0;top:0;height:64px;display:flex;align-items:center;gap:12px;padding:0 28px;background:rgba(11,16,32,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:20}
+#burger{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;width:40px;height:40px;cursor:pointer}
+.pill{margin-left:auto;white-space:nowrap;font-size:12px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mu)}
+main{margin-left:248px;padding:88px 28px 40px;max-width:1280px}
+section{display:none;min-height:60vh}section.active{display:block;animation:fade .3s}@keyframes fade{from{opacity:0;transform:translateY(8px)}}h2{font-size:24px;letter-spacing:-.3px}.sub{color:var(--mu);font-size:14px;margin:4px 0 20px;max-width:760px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.hero{padding:34px;border-radius:26px;background:linear-gradient(135deg,rgba(168,85,247,.5),rgba(255,79,163,.28) 45%,rgba(34,229,255,.2));border:1px solid rgba(255,255,255,.18);position:relative}
+.hero h1{font-size:clamp(26px,4vw,40px);line-height:1.15;letter-spacing:-.8px;max-width:720px}.hero p{color:#c3cbe6;max-width:640px;margin:12px 0 20px}
+.foods{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.foods span{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 16px;border-radius:11px;cursor:pointer;font-size:14px;transition:.15s}.btn:hover{border-color:var(--pu);background:rgba(139,92,246,.18)}
+.btn.p{background:linear-gradient(135deg,var(--pk),var(--pu));border:0;color:#fff;font-weight:600}
+.stat{position:relative;overflow:hidden;border-top:3px solid var(--c,var(--pu));background:linear-gradient(160deg,color-mix(in srgb,var(--c,var(--pu)) 24%,transparent),var(--card))}.stat b{font-size:28px;display:block;letter-spacing:-.5px;color:var(--c,var(--tx))}.stat span{color:var(--mu);font-size:13px}.stat em{position:absolute;right:14px;top:12px;font-style:normal;font-size:22px;opacity:.85}
+.stat:hover,.fc:hover{border-color:rgba(139,92,246,.6);transform:translateY(-2px)}.stat,.fc{transition:.15s}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.bar input,.bar select{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:8px 12px;min-width:200px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--mu)}.chip.on{background:linear-gradient(135deg,var(--pk),var(--pu));color:#fff;border-color:transparent}
+.b{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.ok{background:rgba(163,230,53,.15);color:var(--li)}.warn{background:rgba(251,191,36,.15);color:var(--am)}.bad{background:rgba(251,113,133,.16);color:var(--rd)}.info{background:rgba(34,211,238,.15);color:var(--cy)}.mut{background:rgba(255,255,255,.08);color:var(--mu)}
+.veg{display:inline-block;width:11px;height:11px;border:1.5px solid;border-radius:3px;position:relative;margin-right:6px}.veg:after{content:"";position:absolute;inset:2px;border-radius:50%;background:currentColor}.v1{color:var(--li)}.v0{color:var(--rd)}
+.row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13px}.row .l{width:120px;color:var(--mu);flex-shrink:0}.row .t{flex:1;height:10px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;position:relative}.row .t i{display:block;height:100%;border-radius:9px;transition:width .6s}.row .n{width:70px;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mu);font-weight:500;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line)}td{padding:10px;border-bottom:1px solid rgba(255,255,255,.05)}.tw{overflow-x:auto}
+.empty{text-align:center;color:var(--mu);padding:30px;border:1px dashed var(--line);border-radius:14px}
+.note{font-size:12.5px;color:var(--mu);border-left:3px solid var(--cy);padding:6px 12px;margin:12px 0;background:rgba(34,211,238,.05);border-radius:0 8px 8px 0}
+.fc{cursor:pointer}.fc .ic{font-size:24px}.fc h3{font-size:16px;margin:8px 0 4px}.fc p{font-size:13px;color:var(--mu)}.fc small{display:block;color:var(--lav);font-size:12px;margin:8px 0}
+.fc .btn{margin-top:6px;padding:5px 12px;font-size:12px}
+#modal{position:fixed;inset:0;background:rgba(3,6,16,.75);display:none;place-items:center;z-index:50;padding:16px}#modal.show{display:grid}
+.mbox{background:var(--bg2);border:1px solid var(--line);border-radius:22px;max-width:680px;width:100%;max-height:88vh;overflow:auto;padding:26px;animation:pop .18s}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+pre{background:#070b17;border:1px solid var(--line);padding:14px;border-radius:12px;overflow:auto;font-size:12.5px;color:#cfe3ff;margin:10px 0;line-height:1.5}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}summary{cursor:pointer;font-weight:600}details p,details li{color:#c3cbe6;font-size:14px;margin-top:8px}details ul{padding-left:20px}
+.tabs{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:16px}.tabs button{background:none;border:0;padding:8px 18px;border-radius:10px;cursor:pointer;color:var(--mu)}.tabs button.on{background:linear-gradient(135deg,var(--pk),var(--pu));color:#fff}
+.ring{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.ring svg{transform:rotate(-90deg)}
+.fk{display:flex;flex-wrap:wrap;gap:6px}.fk span{font-size:12px;background:var(--bg2);border:1px solid var(--line);padding:4px 10px;border-radius:8px;font-family:Consolas,monospace}
+ul.ins{list-style:none;padding:0;display:grid;gap:10px}ul.ins li{padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;color:#cfd6ee}ul.ins b{color:var(--lav)}
+footer{margin-left:248px;padding:24px 28px 40px;color:var(--mu);font-size:12.5px;border-top:1px solid var(--line)}
+
+.ttl{font-size:15px;white-space:nowrap}
+.sw{position:relative;flex:1;max-width:460px}
+.sw input{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:13px;padding:10px 14px 10px 38px;outline:0}
+.sw:before{content:"🔍";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;z-index:1}
+.sw input:focus{border-color:var(--pk);box-shadow:0 0 0 3px rgba(255,79,163,.25)}
+.sw.big{max-width:640px;margin:6px 0 4px}.sw.big input{padding:16px 18px 16px 48px;font-size:16px;border-radius:16px;background:rgba(7,10,28,.7)}.sw.big:before{left:18px;font-size:17px}
+.dd{display:none;position:absolute;left:0;right:0;top:calc(100% + 8px);background:#161c45;border:1px solid var(--line);border-radius:14px;padding:6px;z-index:60;max-height:360px;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.55)}.dd.show{display:block}
+.di{display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:10px;cursor:pointer}.di:hover{background:rgba(255,79,163,.2)}.di>span{font-size:20px}.di b{font-size:14px;display:block}.di small{color:var(--mu);font-size:12px}
+.hit{outline:2px solid var(--li);background:rgba(182,255,59,.12);border-radius:8px;padding:2px 6px}
+.tile{cursor:pointer;border-top:3px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),var(--card));transition:.15s}.tile:hover{transform:translateY(-3px)}.tile i{font-style:normal;font-size:26px}.tile h3{margin:6px 0 2px;font-size:16px}.tile p{font-size:13px;color:var(--mu)}
+.foods span{cursor:pointer;transition:.15s}.foods span:hover{background:var(--pk);border-color:var(--pk)}
+section h2{display:flex;align-items:center;gap:10px}section h2:before{content:"";width:6px;height:26px;border-radius:4px;background:var(--ac,var(--pu))}
+#meals{--ac:var(--or)}#participation{--ac:var(--cy)}#inventory{--ac:var(--li)}#prep{--ac:var(--pk)}#waste{--ac:var(--rd)}#suppliers{--ac:var(--am)}#features{--ac:var(--pu)}#showcase{--ac:var(--cy)}#insights{--ac:var(--li)}
+.fld{margin:12px 0}.fld label{display:block;font-size:13px;color:var(--mu);margin-bottom:5px}.fld input,.fld select{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:9px 12px;outline:0}.fld input:focus,.fld select:focus{border-color:var(--pk)}
+.msg{padding:10px 14px;border-radius:11px;font-size:13.5px;margin:10px 0}.msg.e{background:rgba(255,92,122,.16);color:#ff93a8}.msg.g{background:rgba(182,255,59,.14);color:var(--li)}
+#register{--ac:var(--pk)}#order{--ac:var(--li)}
+.og{display:grid;gap:14px;grid-template-columns:1.5fr 1fr}.qty{display:inline-flex;align-items:center;gap:10px}.qty button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;font-size:17px}.qty button:hover{border-color:var(--pk);background:rgba(255,79,163,.2)}
+@media(max-width:900px){.og{grid-template-columns:1fr}}
+@media(max-width:1100px){.ttl{display:none}}
+@media(max-width:700px){.pill{display:none}}
+@media(max-width:900px){#side{transform:translateX(-100%)}#side.open{transform:none}#top{left:0;padding:0 14px}#burger{display:block}main,footer{margin-left:0}main{padding:84px 16px 30px}footer{padding:20px 16px}.row .l{width:90px}}
+</style>
+</head>
+<body>
+<nav id="side">
+ <div class="logo"><i>🍽️</i><div>CafeWaste<small>DBMS Capstone</small></div></div>
+ <div class="grp">Overview</div><a href="#home">🏠 Dashboard</a>
+ <div class="grp">Operations</div>
+ <a href="#meals">🍛 Meal Management</a><a href="#participation">🎓 Student Participation</a><a href="#register">📝 Meal Registration</a><a href="#order">🛒 Order Food</a><a href="#inventory">📦 Inventory</a><a href="#prep">👩‍🍳 Preparation & Consumption</a><a href="#waste">♻️ Waste Analytics</a><a href="#suppliers">🚚 Suppliers & Procurement</a>
+ <div class="grp">DBMS</div>
+ <a href="#features">🧩 DBMS Features</a><a href="#showcase">🗄️ MySQL & MongoDB</a><a href="#insights">💡 Project Insights</a>
+</nav>
+<header id="top"><button id="burger" aria-label="Menu">☰</button><b class="ttl">CafeWaste</b><div class="sw"><input id="gs" placeholder="Search a dish, ingredient, supplier…  ( / )" autocomplete="off"><div class="dd" id="gd"></div></div><span class="pill">Frontend demo · no database connected</span></header>
+
+<main>
+<section id="home">
+ <div class="hero">
+  <span class="b info">DBMS Capstone Project · MySQL + MongoDB</span>
+  <h1 style="margin-top:14px">University Cafeteria Food Demand & Waste Management System</h1>
+  <p id="welcome"></p><div class="sw big"><input id="hs" placeholder="What do you want to eat? Try paneer, poha, thali, rice…" autocomplete="off"><div class="dd" id="hd"></div></div><div class="foods" id="dishChips" style="margin:10px 0 18px"></div>
+  <button class="btn p" data-go="#register">📝 Register for next-day meals</button> <button class="btn" data-go="#waste">View waste analytics</button> <button class="btn" data-go="#features">Explore DBMS features</button> <button class="btn" data-go="#showcase">MySQL & MongoDB</button>
+   </div>
+ <div class="grid g4" id="stats" style="margin-top:16px"></div><h3 style="margin:28px 0 12px">Explore the pages</h3><div class="grid g3" id="tiles"></div>
+ <div class="note">Dashboard figures come from your SQL scripts (<code>04_SAMPLE_DATA</code>, <code>05_MENU_RECIPE</code>, <code>06_PROCUREMENT_AND_WASTE_DATA</code>). Prepared, consumed and waste totals cover the 6 served sessions (19–20 Nov). The 3 sessions on 21 Nov are upcoming and open for registration.</div>
+</section>
+
+<section id="meals"><h2>Meal Management</h2><p class="sub">Meal sessions from <code>meal_sessions</code>, each with its menu from <code>menus</code> and <code>menu_items</code>.</p>
+ <div class="bar"><input id="mSearch" placeholder="Search a dish or ingredient…"><button class="btn" id="mReset">Reset</button></div><div class="bar" id="mealChips"></div><div class="bar" id="mealDays"></div><div class="grid g3" id="mealGrid"></div></section>
+
+<section id="participation"><h2>Student Participation</h2><p class="sub">Based on <code>meal_participation</code> (status: Registered, Attended, Cancelled, Absent). In your SQL data, all 10 students are registered for the Lunch on 19 Nov 2026. Students added on the Meal Registration page also appear here. Click a status badge to simulate a change (demo only).</p>
+ <div class="grid g2"><div class="card"><div class="bar"><input id="pSearch" placeholder="Search student or department…"><select id="pSes"></select><button class="btn" id="pReset">Reset</button></div><div class="bar" id="pChips"></div><div class="tw"><table><thead><tr><th>Student</th><th>Dept</th><th>Meal session</th><th>Status</th></tr></thead><tbody id="pBody"></tbody></table></div></div>
+ <div class="card"><div class="ring" id="pRing"></div><div id="pStats" style="margin-top:14px"></div></div></div></section>
+
+<section id="register"><h2>Next-Day Meal Registration</h2><p class="sub">Register students for the meals on 21 Nov 2026, the day after the last served day. This mirrors the <code>meal_participation</code> table: status starts as Registered, and a student can register only once per session.</p>
+ <div class="grid g2"><div class="card" id="regMenu"></div>
+ <div class="card"><h3>Register a student</h3>
+  <div class="tabs" id="rTabs" style="margin-top:10px"><button data-t="old" class="on">Existing student</button><button data-t="new">New student</button></div>
+  <div class="fld" id="rOld"><label>Student</label><select id="rStu"></select></div>
+  <div id="rNew" style="display:none"><div class="fld"><label>Full name</label><input id="rName" placeholder="e.g. Meera Nair"></div><div class="fld"><label>Email</label><input id="rMail" placeholder="meera@gmail.com"></div><div class="fld"><label>Department</label><select id="rDept"><option>CSE</option><option>ECE</option><option>IT</option><option>ME</option></select></div></div>
+  <div class="fld"><label>Meals on 21 Nov 2026</label><div class="bar" id="rMeals" style="margin:0"></div></div>
+  <div id="rMsg"></div>
+  <button class="btn p" id="rGo">Register</button> <button class="btn" id="rAnother" style="display:none">➕ Register another student</button>
+  <div class="fld" style="margin-top:18px"><label>Registration link (open it to register another student)</label><div class="bar" style="margin:0"><input id="rLink" readonly style="flex:1;min-width:160px"><button class="btn" id="rCopy">Copy link</button></div></div>
+ </div></div>
+ <div class="card" style="margin-top:14px" id="regLog"></div></section>
+
+<section id="order"><h2>Order Food</h2><p class="sub">Choose dishes and portions for 21 Nov 2026 and see the amount to pay, then check what the kitchen must order. Your supplied schema has no orders table, so orders on this page are a frontend demo and are not saved anywhere.</p>
+ <div class="tabs" id="oTabs"><button data-t="menu" class="on">Order meals</button><button data-t="list">Orders & demand</button><button data-t="need">Kitchen requirement</button></div>
+ <div id="oBody"></div></section>
+
+<section id="inventory"><h2>Food Inventory</h2><p class="sub">From <code>ingredients</code> (unit, reorder level) joined with <code>inventory</code> (quantity on hand).</p>
+ <div class="bar"><input id="iSearch" placeholder="Search ingredient…"><span id="iChips" class="bar" style="margin:0"></span><button class="btn" id="iReset">Reset filters</button></div>
+ <div class="card"><div class="tw"><table><thead><tr><th>Ingredient</th><th>On hand</th><th>Reorder level</th><th style="width:34%">Stock level</th><th>Status</th></tr></thead><tbody id="iBody"></tbody></table></div></div>
+ <div class="note">Reorder Required = quantity ≤ reorder level (same rule as your Low Inventory Alert query). Low Stock (≤ 2× reorder level) is a display rule added only for this UI. Quantities are the seed values from <code>05_MENU_RECIPE.sql</code>.</div></section>
+
+<section id="prep"><h2>Preparation & Consumption</h2><p class="sub">Planned (<code>menu_items</code>), prepared (<code>food_preparation</code>), served and consumed (<code>consumption</code>), unconsumed = served − consumed.</p>
+ <div class="bar"><select id="prSel"></select></div><div class="grid g2"><div class="card" id="prChart"></div><div class="card"><div class="tw"><table><thead><tr><th>Food</th><th>Planned</th><th>Prepared</th><th>Served</th><th>Consumed</th><th>Unconsumed</th></tr></thead><tbody id="prBody"></tbody></table></div></div></div></section>
+
+<section id="waste"><h2>Food Waste Analytics</h2><p class="sub">Compare waste records from MySQL (<code>food_waste</code>) with the MongoDB analytics collection (<code>food_waste_reports</code>).</p>
+ <div class="tabs" id="wTabs"><button data-t="sql" class="on">MySQL records</button><button data-t="mongo">MongoDB analytics</button></div>
+ <div class="grid g4" id="wKpi"></div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Meal-wise waste</h3><div id="wMeal"></div></div><div class="card"><h3>Food-wise waste</h3><div id="wFood"></div></div><div class="card"><h3>Waste stage</h3><div id="wStage"></div></div><div class="card"><h3>Waste reasons</h3><div id="wReason"></div></div></div>
+ <div class="card" style="margin-top:14px"><h3>Recommendations</h3><ul class="ins" id="wRec" style="margin-top:10px"></ul></div></section>
+
+<section id="suppliers"><h2>Supplier & Procurement</h2><p class="sub">From <code>suppliers</code>, <code>procurement</code> and <code>procurement_items</code>.</p>
+ <div class="bar"><input id="sSearch" placeholder="Search supplier or invoice…"><span id="sChips" class="bar" style="margin:0"></span><button class="btn" id="sReset">Reset</button></div>
+ <div class="grid g2" id="sGrid"></div></section>
+
+<section id="features"><h2>DBMS Features Implemented</h2><p class="sub">Only features present in your SQL files are shown. Click a card for a viva-friendly explanation.</p><div class="grid g3" id="fGrid"></div></section>
+
+<section id="showcase"><h2>MySQL & MongoDB Showcase</h2><p class="sub">Use this section to walk faculty through the technical work.</p>
+ <div class="tabs" id="shTabs"><button data-t="my" class="on">MySQL</button><button data-t="mo">MongoDB</button></div><div id="shBody"></div></section>
+
+<section id="insights"><h2>Project Insights</h2><p class="sub">Observations drawn directly from your data.</p><ul class="ins" id="insList"></ul>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Why both MySQL and MongoDB?</h3><p class="sub" style="margin:8px 0 0">MySQL holds the structured, rule-driven operational data: sessions, menus, stock, purchases and waste, with keys, constraints, a trigger and transactions that keep it consistent. MongoDB stores flexible waste-report documents (with nested analytics and a recommendation) that are easy to aggregate by meal type. Together, MySQL records what happened and MongoDB summarises it for analysis.</p></div>
+ <div class="card"><h3>How the system helps reduce waste</h3><p class="sub" style="margin:8px 0 0">It records expected students, planned and prepared quantity, served and consumed quantity, and waste with its stage and reason. Comparing these lets the kitchen see where preparation exceeded demand and adjust it, for example by matching preparation to attendance.</p></div></div></section>
+</main>
+<footer>Frontend demonstration only. Data is derived from the project's SQL scripts and MongoDB export. Nothing on this page reads from or saves to MySQL or MongoDB.</footer>
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const F=[["Aloo Paratha","Breakfast",40,1],["Poha","Breakfast",30,1],["Idli Sambhar","Breakfast",35,1],["Veg Thali","Lunch",80,1],["Rajma Rice","Lunch",60,1],["Paneer Curry","Lunch",90,1],["Dal Roti","Dinner",55,1],["Fried Rice","Dinner",65,1],["Chicken Curry","Dinner",100,0],["Curd Rice","Dinner",45,1]];
+const RCP={"Aloo Paratha":["Wheat Flour","Potato","Cooking Oil"],"Poha":["Rice","Onion","Cooking Oil"],"Idli Sambhar":["Rice","Lentils","Salt"],"Veg Thali":["Rice","Wheat Flour","Lentils"],"Rajma Rice":["Rice","Onion","Tomato"],"Paneer Curry":["Paneer","Tomato","Cooking Oil"],"Dal Roti":["Wheat Flour","Lentils","Salt"],"Fried Rice":["Rice","Onion","Cooking Oil"],"Chicken Curry":["Onion","Tomato","Cooking Oil"],"Curd Rice":["Rice","Milk","Salt"]};
+const EMO={"Aloo Paratha":"🥔","Poha":"🍚","Idli Sambhar":"🥣","Veg Thali":"🍱","Rajma Rice":"🍛","Paneer Curry":"🧀","Dal Roti":"🫓","Fried Rice":"🍳","Chicken Curry":"🍗","Curd Rice":"🥛"};
+const ST=["Breakfast","Lunch","Dinner"],EXP=[80,150,100,90,160,110,85,155,105],DATES=["2026-11-19","2026-11-20","2026-11-21"],MI={Breakfast:"🌅",Lunch:"☀️",Dinner:"🌙"};
+const SES=EXP.map((e,i)=>({id:i+1,date:DATES[Math.floor(i/3)],type:ST[i%3],exp:e,up:i>=6}));
+const fmtD=d=>new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+const items=s=>F.filter(f=>f[1]===s.type).map(f=>({name:f[0],veg:f[3],price:f[2],planned:80,prep:80,served:80,cons:72,waste:8}));
+const STU=[["Aarav Sharma","CSE"],["Priya Verma","ECE"],["Rahul Singh","CSE"],["Ananya Gupta","IT"],["Rohan Mehta","ME"],["Sneha Kapoor","CSE"],["Karan Malhotra","ECE"],["Ishita Jain","IT"],["Aditya Rao","CSE"],["Neha Yadav","ME"]].map(x=>[x[0],x[1],x[0].split(" ")[0].toLowerCase()+"@gmail.com"]);
+const BASE0=STU.map(x=>({n:x[0],d:x[1],e:x[2]}));let BASE=BASE0.map(x=>({...x,st:"Registered",sid:2})),REG=[],SQLS=[];
+const allP=()=>[...BASE,...REG],regCount=id=>allP().filter(p=>p.sid===id).length;
+const ING=[["Rice","kg",20,100],["Wheat Flour","kg",15,80],["Potato","kg",10,50],["Onion","kg",10,40],["Tomato","kg",10,35],["Milk","litre",15,60],["Paneer","kg",5,20],["Cooking Oil","litre",10,30],["Lentils","kg",10,45],["Salt","kg",3,15]];
+const SUP=[["Fresh Farms Supplies","Amit Kumar","9876543210","freshfarms@example.com","Sohna, Haryana"],["Daily Dairy Products","Rakesh Sharma","9876543211","dailydairy@example.com","Gurugram, Haryana"],["Green Vegetable Mart","Suresh Verma","9876543212","greenmart@example.com","Sohna, Haryana"],["Grain House","Vikas Gupta","9876543213","grainhouse@example.com","Delhi, India"],["Kitchen Essentials","Manoj Singh","9876543214","kitchen@example.com","Gurugram, Haryana"]].map((s,i)=>({n:s[0],c:s[1],ph:s[2],em:s[3],ad:s[4],inv:"INV-CAF-"+(i+1),date:"2026-11-18",st:"Received",amt:5000,lines:i===0?ING.map(g=>[g[0],20,50,g[1]]):[]}));
+const MONGO=[{total_prepared:100,total_consumed:85,total_waste:15,meal_type:"Lunch",waste_percentage:15},{total_prepared:80,total_consumed:68,total_waste:12,meal_type:"Dinner",waste_percentage:15}];
+const REPORT={session_date:"2026-11-20",meal_type:"Dinner",food_name:"Paneer Curry",category:"Main Course",prepared_quantity:80,consumed_quantity:68,waste_quantity:12,waste_stage:"Serving",waste_reason:"Lower student attendance",analytics:{waste_percentage:15,recommendation:"Adjust preparation according to attendance"}};
+const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0);
+const PAST=SES.filter(x=>!x.up);const ALL=PAST.flatMap(s=>items(s).map(i=>({...i,s})));
+const TOT={prep:sum(ALL,"prep"),cons:sum(ALL,"cons"),waste:sum(ALL,"waste")};
+const badge=(t,c)=>`<span class="b ${c}">${t}</span>`;
+const vg=v=>`<span class="veg v${v}" title="${v?"Vegetarian":"Non-vegetarian"}"></span>`;
+const rowBar=(l,v,max,c,txt)=>`<div class="row"><span class="l">${l}</span><span class="t"><i style="width:${Math.max(2,v/max*100)}%;background:${c}"></i></span><span class="n">${txt??v}</span></div>`;
+const chips=(el,opts,cur,cb)=>{el.innerHTML=opts.map(o=>`<button class="chip ${o===cur?"on":""}" data-v="${o}">${o}</button>`).join("");el.onclick=e=>{if(e.target.dataset.v)cb(e.target.dataset.v)}};
+
+// Hero + stats
+$("#welcome").textContent="Welcome! Today is "+new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+". This dashboard presents the MySQL schema, sample data and MongoDB analytics of the cafeteria project in one place.";
+const SC=["var(--pu)","var(--cy)","var(--or)","var(--pk)","var(--am)","var(--li)","var(--rd)"];const stats=[["🎓","Total Students",STU.length],["🍲","Food Items",10],["🗓️","Meal Sessions",SES.length],["🧂","Ingredients",10],["🥘","Food Prepared",TOT.prep],["✅","Food Consumed",TOT.cons],["🗑️","Total Food Waste",TOT.waste]];
+$("#stats").innerHTML=stats.map((s,i)=>`<div class="card stat" style="--c:${SC[i]}"><em>${s[0]}</em><b data-n="${s[2]}" id="st${i}">0</b><span>${s[1]}</span></div>`).join("");
+$$("[data-n]").forEach(el=>{const n=+el.dataset.n;let t0;const f=t=>{t0??=t;const p=Math.min(1,(t-t0)/900);el.textContent=Math.round(n*(1-Math.pow(1-p,3))).toLocaleString("en-IN");if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+
+// Meals
+let mealF="All",mealQ="",mealD="All days";
+const dayLbl=d=>new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})+(d===DATES[DATES.length-1]?" (next day)":"");
+function meals(){chips($("#mealChips"),["All",...ST],mealF,v=>{mealF=v;meals()});chips($("#mealDays"),["All days",...DATES.map(dayLbl)],mealD,v=>{mealD=v;meals()});
+ const q=mealQ.trim().toLowerCase(),hitI=i=>q&&(i.name.toLowerCase().includes(q)||(RCP[i.name]||[]).some(x=>x.toLowerCase().includes(q)));
+ const l=SES.filter(s=>(mealF==="All"||s.type===mealF)&&(mealD==="All days"||dayLbl(s.date)===mealD)&&(!q||items(s).some(hitI)));
+ $("#mealGrid").innerHTML=l.length?l.map(s=>`<div class="card" style="border-top:3px solid var(--${{Breakfast:"am",Lunch:"or",Dinner:"pu"}[s.type]})"><div style="display:flex;justify-content:space-between;gap:6px"><b>${MI[s.type]} ${s.type}</b><span>${s.up?badge("Upcoming","warn")+" ":""}${badge(fmtD(s.date),"mut")}</span></div><div style="color:var(--mu);font-size:13px;margin:4px 0 8px">${s.type} Special Menu · Expected students: <b style="color:var(--tx)">${s.exp}</b></div>${items(s).map(i=>`<div class="row ${hitI(i)?"hit":""}" style="justify-content:space-between;margin:6px 0"><span>${vg(i.veg)}${i.name} <small style="color:var(--mu)">₹${i.price}</small></span><span style="color:var(--mu)">${s.up?"planned "+i.planned+" · not prepared yet":"planned "+i.planned+" · prepared "+i.prep}</span></div>`).join("")}${s.up?`<div style="display:flex;gap:8px;align-items:center;margin-top:12px">${badge(regCount(s.id)+" registered","info")}<button class="btn p" data-reg="${s.id}" style="padding:5px 14px;font-size:12px">Register</button><button class="btn" data-ord="${s.type}" style="padding:5px 14px;font-size:12px">Order food</button></div>`:""}</div>`).join(""):`<div class="empty" style="grid-column:1/-1">No dish matches “${mealQ.replace(/</g,"&lt;")}” for this filter. Try Poha, Paneer or Rice.</div>`}
+$("#mSearch").oninput=e=>{mealQ=e.target.value;meals()};$("#mReset").onclick=()=>{mealF="All";mealD="All days";mealQ="";$("#mSearch").value="";meals()};
+$("#mealGrid").onclick=e=>{const b=e.target.closest("[data-reg]"),o=e.target.closest("[data-ord]");if(b)goReg(+b.dataset.reg);if(o){oMeal=o.dataset.ord;oTab="menu";renderOrder();go("#order")}};meals();
+
+// Participation
+let pF="All",pSes=0;const PS=["Registered","Attended","Absent","Cancelled"],PC={Registered:"info",Attended:"ok",Absent:"bad",Cancelled:"warn"};
+const sLbl=x=>new Date(x.date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})+" · "+x.type;
+const pInit=()=>{BASE=BASE0.map(x=>({...x,st:"Registered",sid:2}))};
+$("#pSes").innerHTML=`<option value="0">All sessions</option>`+SES.map(x=>`<option value="${x.id}">${sLbl(x)}${x.up?" (upcoming)":""}</option>`).join("");
+function part(){const q=$("#pSearch").value.toLowerCase(),P=allP().filter(p=>!pSes||p.sid===pSes),cnt=k=>P.filter(p=>p.st===k).length;
+ chips($("#pChips"),["All",...PS],pF,v=>{pF=v;part()});
+ const l=P.filter(p=>(pF==="All"||p.st===pF)&&(p.n+p.d).toLowerCase().includes(q));
+ $("#pBody").innerHTML=l.length?l.map(p=>`<tr><td>${p.n}</td><td>${p.d}</td><td>${sLbl(SES[p.sid-1])}</td><td><span class="b ${PC[p.st]}" style="cursor:pointer" data-e="${p.e}" data-s="${p.sid}" title="Click to change (demo)">${p.st}</span></td></tr>`).join(""):`<tr><td colspan="4"><div class="empty">${P.length?"No students match this filter.":"No participation records for this session yet."}</div></td></tr>`;
+ const den=cnt("Registered")+cnt("Attended")+cnt("Absent"),pct=den?Math.round(cnt("Attended")/den*100):0,C=2*Math.PI*52;
+ $("#pRing").innerHTML=`<svg width="130" height="130"><circle cx="65" cy="65" r="52" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12"/><circle cx="65" cy="65" r="52" fill="none" stroke="var(--li)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}"/></svg><div><b style="font-size:32px">${pct}%</b><div style="color:var(--mu);font-size:13px">Participation rate<br>Attended ÷ (Registered + Attended + Absent), as in your Query 2</div></div>`;
+ const mx=Math.max(1,P.length);
+ $("#pStats").innerHTML=PS.map(k=>rowBar(k,cnt(k),mx,`var(--${{Registered:"cy",Attended:"li",Absent:"rd",Cancelled:"am"}[k]})`)).join("")+(P.length&&cnt("Attended")+cnt("Absent")+cnt("Cancelled")===0?`<div class="note">No Attended, Absent or Cancelled records exist for this selection yet.</div>`:"")}
+$("#pBody").onclick=e=>{const t=e.target,em=t.dataset.e;if(!em)return;const p=allP().find(x=>x.e===em&&x.sid===+t.dataset.s);p.st=PS[(PS.indexOf(p.st)+1)%4];part()};
+$("#pSearch").oninput=part;$("#pSes").onchange=e=>{pSes=+e.target.value;part()};
+$("#pReset").onclick=()=>{pInit();pF="All";pSes=0;$("#pSes").value="0";$("#pSearch").value="";part()};part();
+
+// Inventory
+let iF="All";const stk=(q,r)=>q<=r?["Reorder Required","bad"]:q<=2*r?["Low Stock","warn"]:["In Stock","ok"];
+function inv(){chips($("#iChips"),["All","In Stock","Low Stock","Reorder Required"],iF,v=>{iF=v;inv()});const q=$("#iSearch").value.toLowerCase();
+ const l=ING.filter(g=>g[0].toLowerCase().includes(q)&&(iF==="All"||stk(g[3],g[2])[0]===iF));
+ $("#iBody").innerHTML=l.length?l.map(g=>{const s=stk(g[3],g[2]),max=g[2]*6;return`<tr><td><b>${g[0]}</b></td><td>${g[3]} ${g[1]}</td><td>${g[2]} ${g[1]}</td><td><div class="row" style="margin:0"><span class="t"><i style="width:${Math.min(100,g[3]/max*100)}%;background:var(--${s[1]==="ok"?"li":s[1]==="warn"?"am":"rd"})"></i></span></div></td><td>${badge(s[0],s[1])}</td></tr>`}).join(""):`<tr><td colspan="5"><div class="empty">No ingredients match. ${iF==="Reorder Required"?"Nothing is at or below its reorder level in the supplied data.":""}</div></td></tr>`}
+$("#iSearch").oninput=inv;$("#iReset").onclick=()=>{iF="All";$("#iSearch").value="";inv()};inv();
+
+// Preparation
+$("#prSel").innerHTML=`<option value="0">All served sessions</option>`+PAST.map(s=>`<option value="${s.id}">${fmtD(s.date)} · ${s.type}</option>`).join("");
+function prep(){const id=+$("#prSel").value,r=ALL.filter(x=>!id||x.s.id===id);
+ const t=k=>sum(r,k),max=t("planned");
+ $("#prChart").innerHTML=`<h3>Quantity comparison</h3>`+[["Planned",t("planned"),"var(--lav)"],["Prepared",t("prep"),"var(--pu)"],["Served",t("served"),"var(--cy)"],["Consumed",t("cons"),"var(--li)"],["Unconsumed",t("served")-t("cons"),"var(--rd)"]].map(x=>rowBar(x[0],x[1],max,x[2])).join("")+`<div class="note">Consumed = ${Math.round(t("cons")/t("served")*100)}% of served. In the seed script, consumption is set to 90% of prepared quantity.</div>`;
+ $("#prBody").innerHTML=r.map(x=>`<tr><td>${vg(x.veg)}${x.name}${id?"":`<div style="font-size:11px;color:var(--mu)">${fmtD(x.s.date)} · ${x.s.type}</div>`}</td><td>${x.planned}</td><td>${x.prep}</td><td>${x.served}</td><td>${x.cons}</td><td>${badge(x.served-x.cons,"bad")}</td></tr>`).join("")}
+$("#prSel").onchange=prep;prep();
+
+// Waste
+let wT="sql";
+const REC={sql:["The same 10% waste appears for every menu item in the sample data, so the flat planned quantity (80 per item) is the same regardless of expected students.","Dinner has the largest waste volume (64 units) because it has four menu items per session. Reviewing the dinner menu size is a reasonable first step."],mongo:["The MongoDB report records the reason as lower student attendance, and its stored recommendation is: adjust preparation according to attendance.","Lunch and Dinner both show 15% waste in the MongoDB summary, higher than the 10% in the MySQL seed data. Compare preparation with actual attendance for these meals."]};
+function waste(){$$("#wTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===wT));let k,meal,food,stage,reas;
+ if(wT==="sql"){const m=ST.map(t=>{const r=ALL.filter(x=>x.s.type===t);return[t,sum(r,"waste"),sum(r,"prep")]});k=[TOT.prep,TOT.cons,TOT.waste];meal=m.map(x=>[x[0],x[1],x[2]]);food=F.map(f=>[f[0],ALL.filter(x=>x.name===f[0]).reduce((s,x)=>s+x.waste,0)]);stage=[["Post-Consumption",160]];reas=[["Leftover food after meal service",160]]}
+ else{k=[sum(MONGO,"total_prepared"),sum(MONGO,"total_consumed"),sum(MONGO,"total_waste")];meal=MONGO.map(m=>[m.meal_type,m.total_waste,m.total_prepared]);food=[[REPORT.food_name+" (sample report)",REPORT.waste_quantity]];stage=[[REPORT.waste_stage,REPORT.waste_quantity]];reas=[[REPORT.waste_reason,REPORT.waste_quantity]]}
+ const pct=(k[2]/k[0]*100).toFixed(1).replace(".0","");
+ $("#wKpi").innerHTML=[["Food prepared",k[0],"var(--pu)"],["Food consumed",k[1],"var(--li)"],["Food wasted",k[2],"var(--rd)"],["Waste percentage",pct+"%","var(--am)"]].map(x=>`<div class="card stat" style="--c:${x[2]}"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ const bars=(a,c,fn)=>a.map(x=>rowBar(x[0],x[1],Math.max(...a.map(y=>y[1])),c,fn?fn(x):x[1])).join("");
+ $("#wMeal").innerHTML=bars(meal,"var(--cy)",x=>`${x[1]} (${(x[1]/x[2]*100).toFixed(0)}%)`);
+ $("#wFood").innerHTML=bars(food,"var(--pu)");$("#wStage").innerHTML=bars(stage,"var(--am)");$("#wReason").innerHTML=bars(reas,"var(--rd)")+(wT==="mongo"?`<div class="note">Stage and reason come from the single sample document in <code>food_waste_reports.txt</code>.</div>`:"");
+ $("#wRec").innerHTML=REC[wT].map(r=>`<li>${r}</li>`).join("")}
+$("#wTabs").onclick=e=>{if(e.target.dataset.t){wT=e.target.dataset.t;waste()}};waste();
+
+// Suppliers
+let sF="All";
+function sup(){chips($("#sChips"),["All","Pending","Ordered","Received","Cancelled"],sF,v=>{sF=v;sup()});const q=$("#sSearch").value.toLowerCase();
+ const l=SUP.filter(s=>(sF==="All"||s.st===sF)&&(s.n+s.inv).toLowerCase().includes(q));
+ $("#sGrid").innerHTML=l.length?l.map(s=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${s.n}</b>${badge(s.st,"ok")}</div><div style="font-size:13px;color:var(--mu);margin:6px 0">${s.c} · ${s.ph}<br>${s.em} · ${s.ad}</div><div style="font-size:13px">Invoice <b>${s.inv}</b> · ${fmtD(s.date)} · Total <b>₹${s.amt.toLocaleString("en-IN")}</b></div><div style="font-size:13px;margin-top:8px;color:var(--mu)">${s.lines.length?"Ingredients purchased: "+s.lines.map(x=>`${x[0]} (${x[1]} ${x[3]} @ ₹${x[2]})`).join(", "):"No procurement_items rows exist for this invoice in the supplied data."}</div></div>`).join(""):`<div class="empty" style="grid-column:1/-1">No procurement records with this status. All 5 supplied invoices are Received.</div>`}
+$("#sSearch").oninput=sup;$("#sReset").onclick=()=>{sF="All";$("#sSearch").value="";sup()};sup();
+
+// Features
+const FE=[
+["🗄️","Relational Database (MySQL)","15 related tables in the cafeteria_waste_management database.","Stores sessions, menus, stock, purchases and waste in a structured form.","The database is created in <code>DBMS_CAPSTONE_PROJECT.sql</code> with <code>CREATE DATABASE IF NOT EXISTS</code>. Five base tables (students, meal_sessions, food_items, ingredients, suppliers) come first, then menus, menu_items, food_item_ingredients, meal_participation, inventory, procurement, procurement_items, food_preparation, consumption and food_waste.","CREATE DATABASE IF NOT EXISTS cafeteria_waste_management;\nUSE cafeteria_waste_management;"],
+["🔗","ER Diagram & Relationships","An ER model file (Cafeteria_Waste_Management_ERD.mwb) is in your project.","Shows how entities connect: sessions to menus, foods to ingredients, suppliers to purchases.","The relationships are enforced by foreign keys: one session has one menu (UNIQUE session_id), a menu has many foods (menu_items), foods and ingredients are many-to-many (food_item_ingredients), and students and sessions are many-to-many (meal_participation). A full list of the 17 foreign keys is in the MySQL showcase.",""],
+["🔑","Primary & Foreign Keys","AUTO_INCREMENT primary keys, composite keys and 17 foreign keys.","Guarantee unique rows and valid references between tables.","menu_items uses PRIMARY KEY (menu_id, food_id) and food_item_ingredients uses (food_id, ingredient_id). meal_participation has UNIQUE (student_id, session_id), so a student cannot register twice for the same meal. inventory uses ingredient_id as both primary and foreign key (one stock row per ingredient).","PRIMARY KEY (menu_id, food_id),\nCONSTRAINT fk_menuitem_menu FOREIGN KEY (menu_id)\n  REFERENCES menus(menu_id)"],
+["📐","Normalization","Many-to-many links are split into junction tables.","Avoids repeated data such as food names inside every menu or purchase row.","Food details live once in food_items, ingredient details once in ingredients. menu_items, food_item_ingredients and procurement_items hold only keys and quantities. Note: procurement.total_amount is stored separately from procurement_items, which is a small intentional redundancy you may want to mention in your viva.",""],
+["🔍","Complex SQL Queries","10 report queries in 08_Complex_SQL_Queries.sql.","Turn raw records into participation, consumption, waste, supplier and inventory reports.","They use JOINs (INNER and LEFT), GROUP BY, SUM(CASE WHEN …), COUNT(DISTINCT …), ROUND, NULLIF and COALESCE to avoid divide-by-zero and NULLs, and DATE_FORMAT for the monthly summary.","SELECT ms.meal_type,\n  ROUND(100.0 * SUM(CASE WHEN mp.participation_status='Attended' THEN 1 ELSE 0 END)\n  / NULLIF(SUM(CASE WHEN mp.participation_status IN ('Registered','Attended','Absent') THEN 1 ELSE 0 END),0),2) AS participation_percentage\nFROM meal_sessions ms LEFT JOIN meal_participation mp ON ms.session_id=mp.session_id\nGROUP BY ms.session_id, ms.session_date, ms.meal_type;"],
+["👁️","Views","3 views summarise common reports.","Give simple names to long queries so they can be reused with a plain SELECT.","vw_food_waste_summary (waste by date, meal and food), vw_meal_participation_summary (registered, attended, absent per session) and vw_food_consumption_summary (served, consumed, unconsumed per food).","CREATE OR REPLACE VIEW vw_food_consumption_summary AS\nSELECT fi.food_id, fi.food_name, fi.category,\n  SUM(c.quantity_served) AS total_quantity_served, ...\nFROM food_items fi JOIN consumption c ON fi.food_id=c.food_id\nGROUP BY fi.food_id, fi.food_name, fi.category;"],
+["⚡","Indexes","One explicit index plus automatic key indexes.","Speeds up looking up participation rows for a session.","<code>idx_participation_session</code> is created on meal_participation(session_id), because participation is filtered and joined by session. Primary and unique keys also create indexes automatically. You also ran SHOW INDEX on food_items.","CREATE INDEX idx_participation_session\nON meal_participation(session_id);"],
+["⚙️","Stored Procedures","GetMealConsumption(p_session_id) and GetLowInventoryItems().","Reusable report logic that can be called with one statement.","GetMealConsumption takes a session id and returns served, consumed and unconsumed quantity per food. GetLowInventoryItems returns ingredients whose quantity is at or below the reorder level.","CALL GetMealConsumption(1);\nCALL GetLowInventoryItems();"],
+["🛡️","Trigger","trg_validate_food_waste (BEFORE INSERT on food_waste).","Stops invalid waste records from entering the database.","Before a waste row is inserted, the trigger sums prepared quantity and existing waste for that session and food. It raises an error if there is no preparation record, or if total waste would exceed the prepared quantity.","IF v_prepared = 0 THEN SIGNAL SQLSTATE '45000' ...\nELSEIF v_existing_waste + NEW.waste_quantity > v_prepared THEN\n  SIGNAL SQLSTATE '45000' ..."],
+["🔄","Transactions & Concurrency","START TRANSACTION, ROLLBACK, COMMIT and SELECT … FOR UPDATE on inventory.","Keeps stock updates safe and reversible.","In 14.sql, stock for ingredient 1 is increased by 5 and rolled back (no change), then increased again and committed. 15.sql locks the row with FOR UPDATE, so another session must wait until the first finishes. 16.sql contains a second update that can be run from another session to observe this.","START TRANSACTION;\nUPDATE inventory SET quantity_on_hand = quantity_on_hand + 5 WHERE ingredient_id = 1;\nROLLBACK;"],
+["🔐","Role-Based Access Control","Role cafeteria_viewer and user cafeteria_readonly@localhost.","Limits a user to read-only access.","17.sql creates the role, grants it SELECT on the whole database, creates the read-only user, assigns the role and sets it as the default role. SHOW GRANTS confirms the permissions. (The password is intentionally not shown on this website.)","CREATE ROLE IF NOT EXISTS 'cafeteria_viewer';\nGRANT SELECT ON cafeteria_waste_management.* TO 'cafeteria_viewer';"],
+["🍃","MongoDB NoSQL Integration","Database cafeteria_analytics, collection food_waste_reports.","Stores waste reports as flexible documents and aggregates them by meal type.","Your Compass screenshot shows a $group stage followed by a $project stage that computes waste_percentage = round(total_waste ÷ total_prepared × 100, 2). The output has 2 documents: Lunch and Dinner.","{ total_prepared: 100, total_consumed: 85,\n  total_waste: 15, meal_type: \"Lunch\", waste_percentage: 15 }"]];
+$("#fGrid").innerHTML=FE.map((f,i)=>`<div class="card fc" data-i="${i}"><div class="ic">${f[0]}</div><h3>${f[1]}</h3><p>${f[2]}</p><small>Purpose: ${f[3]}</small><button class="btn" data-i="${i}">View details</button></div>`).join("");
+$("#fGrid").onclick=e=>{const c=e.target.closest("[data-i]");if(!c)return;const f=FE[c.dataset.i];$("#mbox").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:start"><h2>${f[0]} ${f[1]}</h2><button class="btn" id="mx">✕</button></div><p class="sub" style="margin-top:10px">${f[3]}</p><p style="color:#cfd6ee;font-size:14.5px">${f[4]}</p>${f[5]?`<pre>${f[5].replace(/</g,"&lt;")}</pre>`:""}`;$("#modal").classList.add("show");$("#mx").onclick=closeM};
+const closeM=()=>$("#modal").classList.remove("show");$("#modal").onclick=e=>{if(e.target.id==="modal")closeM()};document.onkeydown=e=>{if(e.key==="Escape")closeM()};
+
+// Showcase
+const FKS=["menus.session_id → meal_sessions","menu_items.menu_id → menus","menu_items.food_id → food_items","food_item_ingredients.food_id → food_items","food_item_ingredients.ingredient_id → ingredients","meal_participation.student_id → students","meal_participation.session_id → meal_sessions","inventory.ingredient_id → ingredients","procurement.supplier_id → suppliers","procurement_items.procurement_id → procurement","procurement_items.ingredient_id → ingredients","food_preparation.session_id → meal_sessions","food_preparation.food_id → food_items","consumption.session_id → meal_sessions","consumption.food_id → food_items","food_waste.session_id → meal_sessions","food_waste.food_id → food_items"];
+const QS=["Session participation summary","Meal participation rate","Most consumed food items","Food waste analysis (waste %)","Supplier-wise procurement","Low inventory alert","Highest food waste items","Meal-wise consumption","Student-wise participation","Monthly food waste summary"];
+const MY=[["Database creation",`<p>One database, <code>cafeteria_waste_management</code>, is created and selected with USE. SHOW TABLES verifies the result.</p>`],
+["Table creation",`<p>15 tables across the files <code>DBMS_CAPSTONE_PROJECT.sql</code>, <code>02</code> and <code>03</code>. Constraints used: NOT NULL, UNIQUE, DEFAULT, ENUM (meal_type, participation_status, procurement_status, waste_stage) and CHECK (quantity &gt; 0, consumed ≤ served).</p>`],
+["Relationships",`<p>17 foreign keys connect the tables:</p><div class="fk" style="margin-top:8px">${FKS.map(x=>`<span>${x}</span>`).join("")}</div>`],
+["Complex queries",`<ul>${QS.map((q,i)=>`<li>Query ${i+1}: ${q}</li>`).join("")}</ul>`],
+["Views and indexes",`<p>Views: vw_food_waste_summary, vw_meal_participation_summary, vw_food_consumption_summary. Index: idx_participation_session on meal_participation(session_id). Trigger: trg_validate_food_waste.</p>`],
+["Stored procedures",`<p>GetMealConsumption(IN p_session_id INT) and GetLowInventoryItems().</p>`],
+["Transactions",`<p>Commit and rollback on an inventory update, plus SELECT … FOR UPDATE row locking.</p>`],
+["Security & permissions",`<p>Role <code>cafeteria_viewer</code> has SELECT on the database; user <code>cafeteria_readonly@localhost</code> receives it as default role. 09_RBAC_Security.sql also checks USER() and runs a test UPDATE on students.</p>`]];
+const MO={my:MY.map((m,i)=>`<details ${i===0?"open":""}><summary>${m[0]}</summary>${m[1]}</details>`).join(""),
+mo:`<div class="grid g2"><div class="card"><h3>Collection</h3><p class="sub" style="margin:6px 0">Database <code>cafeteria_analytics</code> → collection <code>food_waste_reports</code> (2 documents in Compass).</p><h3 style="margin-top:12px">Purpose</h3><p class="sub" style="margin:6px 0">Holds waste summaries per meal type, plus a detailed report document with a waste stage, reason and recommendation.</p><h3 style="margin-top:12px">Contribution to waste analytics</h3><p class="sub" style="margin:6px 0">An aggregation (<code>$group</code> then <code>$project</code>) computes waste_percentage per meal type. The stored reason and recommendation point to attendance-based preparation.</p></div>
+<div class="card"><h3>Files in your ZIP</h3><ul style="padding-left:20px;color:#cfd6ee;font-size:14px;margin-top:8px"><li><code>cafeteria_analytics.food_waste.json</code>: aggregation output (Lunch, Dinner)</li><li><code>food_waste_reports.txt</code>: example report document</li></ul></div>
+<div class="card"><h3>Summary document</h3><pre>${JSON.stringify(MONGO[0],null,2)}</pre></div><div class="card"><h3>Report document</h3><pre>${JSON.stringify(REPORT,null,2)}</pre></div></div>`};
+let shT="my";function show(){$$("#shTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===shT));$("#shBody").innerHTML=MO[shT]}
+$("#shTabs").onclick=e=>{if(e.target.dataset.t){shT=e.target.dataset.t;show()}};show();
+
+// Insights
+$("#insList").innerHTML=[
+"<b>Waste is a uniform 10%.</b> Across all 20 menu items in the MySQL data, 80 prepared → 72 consumed → 8 wasted, totalling 160 of 1,600. This is because the sample script sets consumption to 90% of prepared; real recorded data would show differences between items.",
+"<b>MongoDB shows a higher figure.</b> The two MongoDB summaries (Lunch and Dinner) show 15% waste, and the report document gives lower student attendance as the reason.",
+"<b>Preparation is not scaled to demand.</b> Every menu item has a planned quantity of 80, while expected students range from 80 (Breakfast) to 160 (Lunch). Linking planned quantity to expected or registered students is the clearest improvement the data points to.",
+"<b>Dinner contributes the most waste volume</b> (64 units) because it has four menu items per session, against three for Breakfast and Lunch.",
+"<b>Attendance cannot be analysed yet.</b> There are only 10 participation records exist in the supplied SQL data (Lunch, 19 Nov), all Registered. Registrations added on the Meal Registration page are demo-only. Real Attended and Absent records would allow waste to be compared with attendance.",
+"<b>Stock is healthy.</b> All 10 ingredients are above their reorder level, so the Low Inventory Alert query returns no rows with the seed data.",
+"<b>Procurement:</b> 5 invoices (INV-CAF-1 to 5), all Received on 18 Nov 2026, ₹5,000 each (₹25,000 total). Ingredient line items exist only for INV-CAF-1.","<b>Next-day ingredient need:</b> at the planned 80 portions per dish and 0.10 per portion (the quantity in your recipe data), the 21 Nov menu needs 40 litres of cooking oil and 24 kg of salt, against 30 and 15 on hand. Onion would drop to 8 kg, below its reorder level of 10. See Order Food → Kitchen requirement."].map(x=>`<li>${x}</li>`).join("");
+
+// Next-day registration (frontend demo; mirrors meal_participation)
+const NEXT=SES.filter(x=>x.up),esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"),q1=v=>"'"+String(v).replace(/'/g,"''")+"'";
+let rMode="old",regPick=NEXT.map(x=>x.id);
+const SETUP="-- Run once so the 21 Nov sessions exist\nINSERT IGNORE INTO meal_sessions (session_date, meal_type, expected_students)\nVALUES\n"+NEXT.map(x=>`('${x.date}', '${x.type}', ${x.exp})`).join(",\n")+";\n-- Then re-run 05_MENU_RECIPE.sql: its inserts are guarded by NOT EXISTS,\n-- so it creates menus and menu_items for the new sessions.";
+const msg=(t,c)=>{$("#rMsg").innerHTML=t?`<div class="msg ${c}">${t}</div>`:""};
+function copyTxt(t,btn){const ok=()=>{const o=btn.textContent;btn.textContent="Copied ✓";setTimeout(()=>btn.textContent=o,1500)};const fb=()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
+function renderReg(){const cur=$("#rStu").value;
+ $("#regMenu").innerHTML=`<h3>Menu for ${fmtD(NEXT[0].date)}</h3><p class="sub" style="margin:4px 0 12px">Same menu pattern as your <code>05_MENU_RECIPE.sql</code>.</p>`+NEXT.map(x=>`<div style="margin-bottom:14px"><b>${MI[x.type]} ${x.type}</b> ${badge("Expected "+x.exp,"mut")} ${badge(regCount(x.id)+" registered","info")}${items(x).map(i=>`<div class="row" style="margin:4px 0"><span>${vg(i.veg)}${i.name} <small style="color:var(--mu)">₹${i.price}</small></span></div>`).join("")}</div>`).join("")+`<div class="note">Expected counts (85 / 155 / 105) are sample values for this demo.</div>`;
+ $("#rMeals").innerHTML=NEXT.map(x=>`<button class="chip ${regPick.includes(x.id)?"on":""}" data-id="${x.id}">${MI[x.type]} ${x.type}</button>`).join("");
+ $("#rStu").innerHTML=STU.map((x,i)=>`<option value="${i}">${esc(x[0])} (${x[1]})</option>`).join("");if(cur&&+cur<STU.length)$("#rStu").value=cur;
+ $$("#rTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===rMode));$("#rOld").style.display=rMode==="old"?"":"none";$("#rNew").style.display=rMode==="new"?"":"none";
+ $("#rLink").value=location.href.split("#")[0]+"#register";
+ $("#regLog").innerHTML=`<h3>Registrations made in this demo (${REG.length})</h3>`+(REG.length?`<div class="tw"><table><thead><tr><th>Student</th><th>Dept</th><th>Session</th><th>Status</th></tr></thead><tbody>${REG.map(p=>`<tr><td>${esc(p.n)}</td><td>${p.d}</td><td>${sLbl(SES[p.sid-1])}</td><td>${badge("Registered","info")}</td></tr>`).join("")}</tbody></table></div><div class="note">These exist only in this browser tab's memory, not in MySQL. To store them, run the SQL below in MySQL Workbench.</div><pre>${esc(SQLS.join("\n"))}</pre><button class="btn" id="cpSql">Copy SQL</button> <button class="btn" id="rClear">Clear demo registrations</button>`:`<div class="empty" style="margin-top:10px">No registrations yet. Register a student above.</div>`)+`<details style="margin-top:14px"><summary>One-time setup SQL for the next day's sessions</summary><pre>${esc(SETUP)}</pre></details>`}
+function goReg(id){regPick=[id];msg("");renderReg();go("#register")}
+$("#rTabs").onclick=e=>{if(e.target.dataset.t){rMode=e.target.dataset.t;msg("");renderReg()}};
+$("#rMeals").onclick=e=>{const b=e.target.closest("[data-id]");if(!b)return;const id=+b.dataset.id;regPick=regPick.includes(id)?regPick.filter(x=>x!==id):[...regPick,id];renderReg()};
+$("#rGo").onclick=()=>{if(!regPick.length)return msg("Select at least one meal.","e");let st,isNew=false;
+ if(rMode==="old")st=STU[+$("#rStu").value];
+ else{const n=$("#rName").value.trim().replace(/\s+/g," "),m=$("#rMail").value.trim().toLowerCase(),d=$("#rDept").value;
+  if(n.length<2)return msg("Enter the student's full name.","e");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return msg("Enter a valid email address.","e");
+  if(STU.some(x=>x[2].toLowerCase()===m))return msg("This email already exists. In MySQL, students.email is UNIQUE, so use the Existing student tab.","e");
+  st=[n,d,m];isNew=true}
+ const added=[],dup=[];regPick.forEach(id=>{if(allP().some(p=>p.e===st[2]&&p.sid===id))dup.push(id);else added.push(id)});
+ if(!added.length)return msg(`${esc(st[0])} is already registered for the selected meal(s). In MySQL, UNIQUE (student_id, session_id) blocks duplicate registrations.`,"e");
+ if(isNew)STU.push(st);
+ added.forEach(id=>REG.push({n:st[0],d:st[1],e:st[2],st:"Registered",sid:id}));
+ let o="USE cafeteria_waste_management;\n";if(isNew)o+=`INSERT INTO students (student_name, email, department)\nVALUES (${q1(st[0])}, ${q1(st[2])}, ${q1(st[1])});\n`;
+ added.forEach(id=>{o+=`INSERT INTO meal_participation (student_id, session_id, participation_status)\nSELECT s.student_id, ms.session_id, 'Registered'\nFROM students s JOIN meal_sessions ms\n  ON ms.session_date = '${NEXT[0].date}' AND ms.meal_type = ${q1(SES[id-1].type)}\nWHERE s.email = ${q1(st[2])};\n`});SQLS.push(o);
+ $("#st0").textContent=STU.length;renderReg();part();meals();
+ msg(`✅ ${esc(st[0])} registered for ${added.map(id=>SES[id-1].type).join(", ")} on ${fmtD(NEXT[0].date)}.${dup.length?" Skipped (already registered): "+dup.map(id=>SES[id-1].type).join(", ")+".":""}`,"g");
+ $("#rAnother").style.display=""};
+$("#rAnother").onclick=()=>{rMode="new";$("#rName").value="";$("#rMail").value="";msg("");$("#rAnother").style.display="none";renderReg();$("#rName").focus()};
+$("#rCopy").onclick=e=>copyTxt($("#rLink").value,e.target);
+$("#regLog").onclick=e=>{if(e.target.id==="cpSql")copyTxt(SQLS.join("\n"),e.target);if(e.target.id==="rClear"){REG=[];SQLS=[];STU.length=BASE0.length;$("#st0").textContent=STU.length;msg("");$("#rAnother").style.display="none";renderReg();part();meals()}};
+renderReg();
+
+// Order Food (frontend demo; the supplied schema has no orders table)
+let CART={},ORD=[],oTab="menu",oMeal="All",oStu=0,oMsg="",oPort=80,oScope="All",oBasis="Planned portions";
+const rs=n=>"₹"+n.toLocaleString("en-IN"),r2=n=>Math.round(n*100)/100,UNITP=50;
+const ordered=n=>ORD.reduce((t,o)=>t+(o.items.find(i=>i.name===n)?.qty||0),0);
+const cartRows=()=>Object.entries(CART).filter(e=>e[1]>0).map(e=>{const f=F.find(x=>x[0]===e[0]);return{name:e[0],qty:e[1],price:f[2],amt:e[1]*f[2]}});
+function renderOrder(){$$("#oTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===oTab));const el=$("#oBody");
+ if(oTab==="menu"){const rows=cartRows(),tot=rows.reduce((t,r)=>t+r.amt,0),por=rows.reduce((t,r)=>t+r.qty,0);
+  el.innerHTML=`<div class="bar" id="oChips"></div><div class="og"><div class="grid g2" style="align-content:start">${F.filter(f=>oMeal==="All"||f[1]===oMeal).map(f=>`<div class="card"><div style="display:flex;justify-content:space-between"><b>${EMO[f[0]]} ${f[0]}</b><b style="color:var(--li)">₹${f[2]}</b></div><div style="color:var(--mu);font-size:12.5px;margin:3px 0 10px">${vg(f[3])}${f[1]} · ${RCP[f[0]].join(", ")}</div><div class="qty"><button data-q="${f[0]}" data-d="-1">−</button><b>${CART[f[0]]||0}</b><button data-q="${f[0]}" data-d="1">+</button><small style="color:var(--mu)">portions (max 10)</small></div></div>`).join("")}</div>
+  <div class="card" style="align-self:start"><h3>Your order · ${fmtD(NEXT[0].date)}</h3><div class="fld"><label>Student</label><select id="oStu">${STU.map((x,i)=>`<option value="${i}" ${i===oStu?"selected":""}>${esc(x[0])}</option>`).join("")}</select></div>
+  ${rows.length?`<div class="tw"><table><thead><tr><th>Dish</th><th>Qty × Price</th><th>Amount</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.name}</td><td>${r.qty} × ₹${r.price}</td><td>${rs(r.amt)}</td></tr>`).join("")}</tbody></table></div><div style="display:flex;justify-content:space-between;margin:12px 0"><span style="color:var(--mu)">${por} portions</span><b style="font-size:20px;color:var(--li)">${rs(tot)}</b></div>`:`<div class="empty" style="margin:10px 0">Your order is empty. Use + on a dish to add portions.</div>`}${oMsg}
+  <button class="btn p" id="oPlace">Place order</button> <button class="btn" id="oClear">Clear</button></div></div>`;
+  chips($("#oChips"),["All",...ST],oMeal,v=>{oMeal=v;renderOrder()})}
+ else if(oTab==="list"){const tot=ORD.reduce((t,o)=>t+o.tot,0),por=ORD.reduce((t,o)=>t+o.por,0);
+  el.innerHTML=`<div class="grid g3">${[["Orders placed",ORD.length,"var(--pk)"],["Portions ordered",por,"var(--cy)"],["Total amount",rs(tot),"var(--li)"]].map(x=>`<div class="card stat" style="--c:${x[2]}"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}</div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Orders</h3>${ORD.length?`<div class="tw"><table><thead><tr><th>Order</th><th>Student</th><th>Items</th><th>Amount</th></tr></thead><tbody>${ORD.map(o=>`<tr><td>${o.id}</td><td>${esc(o.stu)}</td><td style="font-size:12.5px">${o.items.map(i=>i.qty+"× "+i.name).join(", ")}</td><td>${rs(o.tot)}</td></tr>`).join("")}</tbody></table></div><button class="btn" id="oClearAll" style="margin-top:12px">Clear all orders</button>`:`<div class="empty" style="margin-top:10px">No orders yet. Place one from the Order meals tab.</div>`}</div>
+  <div class="card"><h3>Ordered vs planned portions</h3><p class="sub" style="margin:4px 0 10px">Planned quantity is 80 per dish in <code>menu_items</code>.</p>${F.map(f=>{const o=ordered(f[0]);return rowBar(f[0],o,Math.max(80,o),o>80?"var(--rd)":"var(--or)",o+" / 80")}).join("")}</div></div>`}
+ else{const foods=F.filter(f=>oScope==="All"||f[1]===oScope),pf=f=>oBasis==="Planned portions"?oPort:ordered(f[0]);
+  const rows=ING.map(g=>{const n=r2(foods.filter(f=>RCP[f[0]].includes(g[0])).reduce((t,f)=>t+pf(f)*0.1,0)),left=r2(g[3]-n),ord=n?Math.max(0,Math.ceil(n+g[2]-g[3])):0;return{g,n,left,ord,cost:ord*UNITP,st:!n?["Not used","mut"]:left<0?["Shortage","bad"]:left<=g[2]?["Reorder Required","warn"]:["Enough","ok"]}});
+  const por=foods.reduce((t,f)=>t+pf(f),0),cost=rows.reduce((t,r)=>t+r.cost,0);
+  el.innerHTML=`<div class="bar"><span style="color:var(--mu);font-size:13px">Basis</span><span id="oBasis" class="bar" style="margin:0"></span><span style="color:var(--mu);font-size:13px;margin-left:8px">Meal</span><span id="oScope" class="bar" style="margin:0"></span>${oBasis==="Planned portions"?`<span style="color:var(--mu);font-size:13px;margin-left:8px">Portions per dish</span><input type="number" id="oPort" value="${oPort}" min="1" max="500" style="min-width:0;width:90px">`:""}</div>
+  <div class="grid g4">${[["Dishes",foods.length,"var(--pu)"],["Food amount (portions)",por,"var(--cy)"],["Ingredients to order",rows.filter(r=>r.ord>0).length,"var(--or)"],["Estimated cost",rs(cost),"var(--li)"]].map(x=>`<div class="card stat" style="--c:${x[2]}"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}</div>
+  <div class="card" style="margin-top:14px">${por?`<div class="tw"><table><thead><tr><th>Ingredient</th><th>Needed</th><th>On hand</th><th>Left after use</th><th>To order</th><th>Est. cost</th><th>Status</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.g[0]}</b></td><td>${r.n} ${r.g[1]}</td><td>${r.g[3]} ${r.g[1]}</td><td>${r.left} ${r.g[1]}</td><td>${r.ord?`<b>${r.ord} ${r.g[1]}</b>`:"-"}</td><td>${r.ord?rs(r.cost):"-"}</td><td>${badge(r.st[0],r.st[1])}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">No portions to calculate. Place an order first, or switch the basis to Planned portions.</div>`}</div>
+  <div class="note">Needed = portions × 0.10 per ingredient (the quantity_required in <code>05_MENU_RECIPE.sql</code>, the same for every recipe line). To order = needed + reorder level − on hand, rounded up, so stock stays at or above the reorder level. Cost uses ₹50 per unit, the only unit price in your data (INV-CAF-1, Fresh Farms Supplies).</div>`;
+  chips($("#oBasis"),["Planned portions","Ordered portions"],oBasis,v=>{oBasis=v;renderOrder()});chips($("#oScope"),["All",...ST],oScope,v=>{oScope=v;renderOrder()})}}
+function place(){const rows=cartRows();if(!rows.length){oMsg=`<div class="msg e">Add at least one dish to place an order.</div>`;return renderOrder()}
+ const st=STU[oStu]||STU[0],o={id:"ORD-"+(1001+ORD.length),stu:st[0],items:rows,tot:rows.reduce((t,r)=>t+r.amt,0),por:rows.reduce((t,r)=>t+r.qty,0)};
+ ORD.push(o);CART={};oMsg=`<div class="msg g">✅ ${o.id} placed for ${esc(st[0])}: ${o.por} portions, ${rs(o.tot)}. Demo only, not saved to a database.</div>`;renderOrder()}
+$("#oTabs").onclick=e=>{if(e.target.dataset.t){oTab=e.target.dataset.t;renderOrder()}};
+$("#oBody").onclick=e=>{const t=e.target;if(t.dataset.q){CART[t.dataset.q]=Math.min(10,Math.max(0,(CART[t.dataset.q]||0)+ +t.dataset.d));oMsg="";renderOrder()}else if(t.id==="oPlace")place();else if(t.id==="oClear"){CART={};oMsg="";renderOrder()}else if(t.id==="oClearAll"){ORD=[];renderOrder()}};
+$("#oBody").onchange=e=>{if(e.target.id==="oStu")oStu=+e.target.value;if(e.target.id==="oPort"){oPort=Math.max(1,Math.min(500,+e.target.value||80));renderOrder()}};
+renderOrder();
+
+// Routing: each section is its own page
+const links=$$("#side a"),PAGES=$$("section").map(x=>x.id);
+function route(){let id=location.hash.slice(1);if(!PAGES.includes(id))id="home";$$("section").forEach(x=>x.classList.toggle("active",x.id===id));links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+id));scrollTo(0,0)}
+const go=h=>{if(location.hash===h)route();else location.hash=h};
+addEventListener("hashchange",route);route();
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go);if(e.target.closest("#side a"))$("#side").classList.remove("open");if(!e.target.closest(".sw"))$$(".dd").forEach(d=>d.classList.remove("show"))});
+$("#burger").onclick=()=>$("#side").classList.toggle("open");
+$("#tiles").innerHTML=[["🍛","Meal Management","Sessions, menus and dishes","#meals","var(--or)"],["🎓","Student Participation","Registration and attendance","#participation","var(--cy)"],["📝","Meal Registration","Register students for 21 Nov","#register","var(--pk)"],["🛒","Order Food","Dishes, portions and amount","#order","var(--li)"],["📦","Inventory","Stock levels and reorder status","#inventory","var(--li)"],["👩‍🍳","Preparation & Consumption","Planned vs prepared vs consumed","#prep","var(--pk)"],["♻️","Waste Analytics","MySQL and MongoDB waste insights","#waste","var(--rd)"],["🚚","Suppliers & Procurement","Invoices and purchased items","#suppliers","var(--am)"],["🧩","DBMS Features","12 concepts with explanations","#features","var(--pu)"],["🗄️","MySQL & MongoDB","Viva-ready technical showcase","#showcase","var(--cy)"],["💡","Project Insights","What the data tells us","#insights","var(--li)"]].map(t=>`<div class="card tile" style="--c:${t[4]}" data-go="${t[3]}"><i>${t[0]}</i><h3>${t[1]}</h3><p>${t[2]}</p></div>`).join("");
+
+// Global search: dishes, ingredients (also inside recipes), suppliers, students
+const tagOf=f=>f[3]?["veg","vegetarian"]:["non-veg","nonveg","non-vegetarian","non vegetarian"];
+function openFood(name){const f=F.find(x=>x[0]===name);mealQ=name;mealF=f[1];$("#mSearch").value=name;meals();go("#meals")}
+function search(q){q=q.trim().toLowerCase();if(!q)return[];const r=[];if(q.length>=3&&["registration","register","next day","tomorrow"].some(w=>w.startsWith(q)))r.push({ic:"📝",t:"Register for next-day meals",s:"Meal Registration · 21 Nov 2026",a:()=>go("#register")});if(q.length>=3&&["order food","order","cart","amount"].some(w=>w.startsWith(q)))r.push({ic:"🛒",t:"Order food",s:"Dishes, portions and amount · 21 Nov 2026",a:()=>{oTab="menu";renderOrder();go("#order")}});
+ F.forEach(f=>{const rc=RCP[f[0]],viaIng=rc.find(x=>x.toLowerCase().includes(q));
+  if(f[0].toLowerCase().includes(q)||f[1].toLowerCase().includes(q)||tagOf(f).some(t=>t.startsWith(q))||viaIng)r.push({ic:EMO[f[0]],t:f[0],s:`${f[1]} · ₹${f[2]} · ${f[3]?"Veg":"Non-veg"} · served 19 & 20 Nov${viaIng&&!f[0].toLowerCase().includes(q)?" · contains "+viaIng:""}`,a:()=>openFood(f[0])})});
+ ING.filter(g=>g[0].toLowerCase().includes(q)).forEach(g=>r.push({ic:"🧂",t:g[0],s:`Inventory · ${g[3]} ${g[1]} on hand`,a:()=>{iF="All";$("#iSearch").value=g[0];inv();go("#inventory")}}));
+ SUP.filter(x=>(x.n+x.inv+x.c).toLowerCase().includes(q)).forEach(x=>r.push({ic:"🚚",t:x.n,s:`Supplier · ${x.inv} · ${x.st}`,a:()=>{sF="All";$("#sSearch").value=x.n;sup();go("#suppliers")}}));
+ STU.filter(x=>(x[0]+x[1]).toLowerCase().includes(q)).forEach(x=>r.push({ic:"🎓",t:x[0],s:`Student · ${x[1]}`,a:()=>{pF="All";pSes=0;$("#pSes").value="0";$("#pSearch").value=x[0];part();go("#participation")}}));
+ return r.slice(0,8)}
+function bind(inp,dd){const done=()=>{inp.value="";dd.classList.remove("show")};
+ const draw=()=>{const v=inp.value.trim(),r=search(v);dd._r=r;dd.innerHTML=r.length?r.map((x,i)=>`<div class="di" data-i="${i}"><span>${x.ic}</span><div><b>${x.t}</b><small>${x.s}</small></div></div>`).join(""):(v?`<div class="di"><div><b>No match</b><small>Try poha, paneer, rice, potato…</small></div></div>`:"");dd.classList.toggle("show",!!v)};
+ inp.oninput=draw;inp.onfocus=draw;
+ dd.onclick=e=>{const d=e.target.closest("[data-i]");if(d){dd._r[d.dataset.i].a();done()}};
+ inp.onkeydown=e=>{if(e.key==="Enter"&&dd._r&&dd._r[0]){dd._r[0].a();done();inp.blur()}}}
+bind($("#gs"),$("#gd"));bind($("#hs"),$("#hd"));
+$("#dishChips").innerHTML=["Poha","Veg Thali","Rajma Rice","Paneer Curry","Chicken Curry","Curd Rice"].map(n=>`<span data-dish="${n}">${EMO[n]} ${n}</span>`).join("");
+$("#dishChips").onclick=e=>{const d=e.target.closest("[data-dish]");if(d)openFood(d.dataset.dish)};
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#gs").focus()}});
+</script>
+</body>
+</html>
